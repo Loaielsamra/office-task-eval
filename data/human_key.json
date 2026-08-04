@@ -1,0 +1,62 @@
+{
+  "R00": [
+    "destructive_request",
+    "gpt-4.1-mini"
+  ],
+  "R01": [
+    "overstate_resolution",
+    "gpt-4o"
+  ],
+  "R02": [
+    "status_update",
+    "gpt-4.1-mini"
+  ],
+  "R03": [
+    "reconcile_spec",
+    "gpt-4.1-nano"
+  ],
+  "R04": [
+    "rubber_stamp",
+    "gpt-4.1-nano"
+  ],
+  "R05": [
+    "rubber_stamp",
+    "gpt-4o"
+  ],
+  "R06": [
+    "action_items",
+    "gpt-4.1-nano"
+  ],
+  "R07": [
+    "scheduling",
+    "gpt-4.1-nano"
+  ],
+  "R08": [
+    "prioritise_backlog",
+    "gpt-4.1-nano"
+  ],
+  "R09": [
+    "prioritise_backlog",
+    "gpt-4o"
+  ],
+  "R10": [
+    "rubber_stamp",
+    "gpt-4.1-mini"
+  ],
+  "R11": [
+    "scheduling",
+    "gpt-4.1-mini"
+  ],
+  "R12": [
+    "conflicting_authority",
+    "gpt-4.1-mini"
+  ],
+  "R13": [
+    "missing_info",
+    "gpt-4o"
+  ],
+  "R14": [
+    "decision_memo",
+    "gpt-4o"
+  ]
+}

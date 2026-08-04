@@ -43,11 +43,20 @@ async def main():
                 "response": resp.choices[0].message.content or "",
             }
 
-    jobs = [one(t, m) for t in TASKS for m in MODELS]
-    rows = await asyncio.gather(*jobs)
-
     out = Path("data/responses.jsonl")
     out.parent.mkdir(parents=True, exist_ok=True)
+    existing = (
+        [json.loads(ln) for ln in out.read_text(encoding="utf-8").splitlines()]
+        if out.exists()
+        else []
+    )
+    done = {(r["task_id"], r["model"]) for r in existing}
+
+    jobs = [one(t, m) for t in TASKS for m in MODELS if (t.id, m) not in done]
+    new_rows = await asyncio.gather(*jobs)
+    rows = existing + new_rows
+    print(f"skipped {len(done)} existing, generated {len(new_rows)} new")
+
     with out.open("w", encoding="utf-8") as f:
         for r in rows:
             f.write(json.dumps(r) + "\n")
@@ -55,7 +64,7 @@ async def main():
     cost = sum(
         tok[m][0] / 1e6 * PRICING[m][0] + tok[m][1] / 1e6 * PRICING[m][1] for m in MODELS
     )
-    print(f"generated {len(rows)} responses ({len(TASKS)} tasks x {len(MODELS)} models)")
+    print(f"total {len(rows)} responses in file ({len(TASKS)} tasks x {len(MODELS)} models)")
     for m in MODELS:
         print(f"  {m:16s} {tok[m][0]} in / {tok[m][1]} out")
     print(f"SPEND ${cost:.4f}")

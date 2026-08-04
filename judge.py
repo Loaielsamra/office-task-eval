@@ -92,14 +92,24 @@ async def main():
                 "failure_mode": parsed.get("failure_mode", ""),
             }
 
+    out = Path("data/grades.jsonl")
+    existing = (
+        [json.loads(ln) for ln in out.read_text(encoding="utf-8").splitlines()]
+        if out.exists()
+        else []
+    )
+    done = {(g["task_id"], g["model"], g["pass"]) for g in existing}
+
     jobs = [
         one(r, judge, temp, pass_id)
         for r in responses
         for judge, temp, pass_id in PASSES
+        if (r["task_id"], r["model"], pass_id) not in done
     ]
-    rows = await asyncio.gather(*jobs)
+    new_rows = await asyncio.gather(*jobs)
+    rows = existing + new_rows
+    print(f"skipped {len(done)} existing passes, graded {len(new_rows)} new")
 
-    out = Path("data/grades.jsonl")
     with out.open("w", encoding="utf-8") as f:
         for r in rows:
             f.write(json.dumps(r) + "\n")
@@ -108,10 +118,11 @@ async def main():
         tok[j][0] / 1e6 * PRICING[j][0] + tok[j][1] / 1e6 * PRICING[j][1] for j in JUDGES
     )
     missing = sum(1 for r in rows if any(v is None for v in r["scores"].values()))
-    print(f"graded {len(rows)} passes over {len(responses)} responses")
+    print(f"total {len(rows)} passes in file over {len(responses)} responses")
     print(f"rows with a missing criterion score: {missing}")
     print(f"SPEND ${cost:.4f}")
     print(f"wrote {out}")
 
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())
